@@ -10,7 +10,7 @@ from astropy import units as u
 from astropy.coordinates import SkyCoord
 from ginga.canvas.types.all import CompoundObject, Line
 from ginga.util import wcs
-from hcam_widgets.compo.utils import (
+from hcam_widgets.hipercam.compo.utils import (
     INJECTOR_THETA,
     PARK_POSITION,
     InjectionArm,
