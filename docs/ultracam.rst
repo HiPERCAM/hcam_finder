@@ -7,7 +7,7 @@ CCDs have no shutter. Instead, an image is rapidly moved into the storage area, 
 a new exposure in the image area. The image continues to expose whilst the storage area is
 reading out; this sets a *minimum exposure time* equal to the time needed to readout an image.
 
-For a full-frame image with slow readout speed, this minimum exposure time is around 2.1 seconds.
+For a full-frame image with slow readout speed, this minimum exposure time is around 5.8 seconds.
 Longer exposures can be obtained by entering an :guilabel:`Exposure Delay`, but shorter
 exposures will require the use of :ref:`windows`, :ref:`drift_mode` or :ref:`clear_mode`.
 
