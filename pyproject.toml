@@ -10,12 +10,10 @@ readme = {file = "README.rst", content-type = "text/x-rst"}
 authors = [
     {name = "Stuart Littlefair", email = "s.littlefair@shef.ac.uk"}
 ]
-license = {text = "MIT license"}
 keywords = ["hcam_finder"]
 classifiers = [
     "Development Status :: 2 - Pre-Alpha",
     "Intended Audience :: Developers",
-    "License :: OSI Approved :: MIT License",
     "Natural Language :: English",
     "Programming Language :: Python :: 3",
 ]
