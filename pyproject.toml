@@ -29,7 +29,6 @@ dependencies = [
 
 [project.urls]
 Homepage = "https://github.com/HiPERCAM/hcam_finder"
-"Download URL" = "https://github.com/HiPERCAM/hcam_finder/archive/v1.3.10.tar.gz"
 
 [tool.setuptools.packages.find]
 where = ["."]
