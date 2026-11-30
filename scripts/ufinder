@@ -166,6 +166,7 @@ class FitsViewer(tk.Tk):
         menubar = tk.Menu(self)
         fileMenu = tk.Menu(menubar, tearoff=0)
         fileMenu.add_command(label="Finding Chart", command=self.target.publish)
+        fileMenu.add_command(label="XML application", command=self.target.saveconf)
         # telescope chooser
         telChooser_cmd = partial(self.target.set_telins, g=self.globals)
         telChooser = TelChooser(menubar, telChooser_cmd)

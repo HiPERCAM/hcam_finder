@@ -1,13 +1,21 @@
 # -*- coding: utf-8 -*-
 from __future__ import print_function, absolute_import, unicode_literals, division
 import itertools
+from os.path import expanduser
 
+import six
 from ginga.canvas.types.all import Line, CompoundObject
 from ginga.util import wcs
+from twisted.internet.defer import inlineCallbacks
 
 from hcam_widgets.tkutils import get_root
 
 from .finders import FovSetter
+
+if not six.PY3:
+    import tkFileDialog as filedialog
+else:
+    from tkinter import filedialog
 
 
 class UCAMFovSetter(FovSetter):
@@ -24,6 +32,35 @@ class UCAMFovSetter(FovSetter):
             ]
             retval = '\n'.join(winlist)
         return retval
+
+    @inlineCallbacks
+    def saveconf(self):
+        """
+        Saves the current setup as an XML application, with the target name,
+        target and telescope positions and telescope PA in its <user> section.
+        """
+        fname = filedialog.asksaveasfilename(
+            initialdir=expanduser("~"),
+            defaultextension=".xml",
+            filetypes=[("application files", ".xml")],
+            title="Name of application file",
+        )
+        if not fname:
+            print("Aborted save to disk")
+            return False
+
+        g = get_root(self).globals
+        user = {"target": self.targName.value()}
+        user.update(
+            (key.lower(), str(value))
+            for key, value in self.target_position().items()
+        )
+        ok = yield g.ipars.save_xml(fname, extra_user=user)
+        if ok:
+            print("Saved setup to " + fname)
+        else:
+            print("Failed to save setup to " + fname)
+        return ok
 
     def _make_ccd(self, image):
         """
