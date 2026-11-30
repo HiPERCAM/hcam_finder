@@ -7,10 +7,9 @@ from os.path import expanduser
 
 import six
 from astropy import units as u
-from astropy.coordinates import SkyCoord
 from ginga.canvas.types.all import CompoundObject, Line
 from ginga.util import wcs
-from hcam_widgets.compo.utils import (
+from hcam_widgets.hipercam.compo.utils import (
     INJECTOR_THETA,
     PARK_POSITION,
     InjectionArm,
@@ -77,23 +76,7 @@ class HCAMFovSetter(FovSetter):
         # target info
         target = dict()
         target["target"] = self.targName.value()
-        if self.have_decimal_coords():
-            targ_coord = SkyCoord(self.targCoords.value(), unit=(u.deg, u.deg))
-        else:
-            targ_coord = SkyCoord(self.targCoords.value(), unit=(u.hour, u.deg))
-        target["TARG_RA"] = targ_coord.ra.to_string(
-            sep=":", unit=u.hour, pad=True, precision=2
-        )
-        target["TARG_DEC"] = targ_coord.dec.to_string(
-            sep=":", precision=1, unit=u.deg, alwayssign=False, pad=True
-        )
-        target["RA"] = self.ra._value.to_string(
-            sep=":", unit=u.hour, pad=True, precision=2
-        )
-        target["DEC"] = self.dec._value.to_string(
-            sep=":", precision=1, pad=True, unit=u.deg, alwayssign=False
-        )
-        target["PA"] = self.pa.value()
+        target.update(self.target_position())
         data["target"] = target
 
         # write file

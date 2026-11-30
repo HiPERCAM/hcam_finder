@@ -271,6 +271,29 @@ class FovSetter(tk.LabelFrame):
                 ret_val = True
         return ret_val
 
+    def target_position(self):
+        """
+        Returns the target and telescope positions and the telescope PA, as a
+        dict with keys TARG_RA, TARG_DEC, RA, DEC and PA.
+        """
+        if self.have_decimal_coords():
+            targ_coord = SkyCoord(self.targCoords.value(), unit=(u.deg, u.deg))
+        else:
+            targ_coord = SkyCoord(self.targCoords.value(), unit=(u.hour, u.deg))
+        return {
+            "TARG_RA": targ_coord.ra.to_string(
+                sep=":", unit=u.hour, pad=True, precision=2
+            ),
+            "TARG_DEC": targ_coord.dec.to_string(
+                sep=":", precision=1, unit=u.deg, alwayssign=False, pad=True
+            ),
+            "RA": self.ra._value.to_string(sep=":", unit=u.hour, pad=True, precision=2),
+            "DEC": self.dec._value.to_string(
+                sep=":", precision=1, pad=True, unit=u.deg, alwayssign=False
+            ),
+            "PA": self.pa.value(),
+        }
+
     def targetMarker(self):
         g = get_root(self).globals
         if self.have_decimal_coords():
