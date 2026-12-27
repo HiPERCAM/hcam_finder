@@ -173,7 +173,7 @@ class FitsViewer(tk.Tk):
         self.menubar = tk.Menu(self)
         fileMenu = tk.Menu(self.menubar, tearoff=0)
         fileMenu.add_command(label="Finding Chart", command=self.target.publish)
-        fileMenu.add_command(label="JSON config", command=self.target.saveconf)
+        fileMenu.add_command(label="JSON config", command=self.save_config)
         # telescope chooser
         telChooser_cmd = partial(self.target.set_telins, g=self.globals)
         telChooser = TelChooser(self.menubar, telChooser_cmd)
@@ -215,20 +215,12 @@ class FitsViewer(tk.Tk):
             ]
         )
 
-        @inlineCallbacks
         def new_check(*args):
             try:
                 self.target.draw_ccd(*args)
             except Exception:
                 pass
-            result = yield self.globals.ipars.check(*args)
-            if not result:
-                # disable saving JSON
-                self.menubar.entryconfig("Save", state="disabled")
-            else:
-                # enable saving JSON
-                self.menubar.entryconfig("Save", state="normal")
-            return result
+            return self.check_setup(*args)
 
         for widget in widgets_to_fix:
             widget.checker = new_check
@@ -236,6 +228,15 @@ class FitsViewer(tk.Tk):
         widgets_to_fix[0].val.trace_add("write", new_check)
         widgets_to_fix[-1].val.trace_add("write", new_check)
         widgets_to_fix[-2].val.trace_add("write", new_check)
+
+        # These controls affect validity without changing the CCD outline.
+        ipars = self.globals.ipars
+        for frame in (ipars.quad_frame, ipars.drift_frame):
+            frame.xbin.checker = self.check_setup
+            frame.ybin.checker = self.check_setup
+        ipars.expose.checker = self.check_setup
+        ipars.oscan.configure(command=self.check_setup)
+        ipars.oscany.configure(command=self.check_setup)
 
         # now layout
         self.target.grid(row=0, column=0, sticky=tk.W + tk.N, padx=10, pady=3)
@@ -254,8 +255,22 @@ class FitsViewer(tk.Tk):
         self.protocol("WM_DELETE_WINDOW", self.quit)
 
         # run checks
-        self.globals.ipars.check()
+        self.check_setup()
         self.update()
+
+    @inlineCallbacks
+    def check_setup(self, *args):
+        """Keep the Save menu in sync with instrument validation."""
+        valid = yield self.globals.ipars.check(*args)
+        state = tk.NORMAL if valid else tk.DISABLED
+        self.menubar.entryconfig("Save", state=state)
+        return valid
+
+    @inlineCallbacks
+    def save_config(self):
+        """Recheck before saving in case an edit callback is pending."""
+        if (yield self.check_setup()):
+            self.target.saveconf()
 
     def get_widget(self):
         return self
